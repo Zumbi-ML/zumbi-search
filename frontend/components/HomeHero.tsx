@@ -22,7 +22,7 @@ export default function HomeHero() {
       <div className="hero fade">
         <h1 className="home-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-zumbi-branco.png" alt="Zumbi" />
+          <img src="/logo-zumbi-claro.png" alt="Zumbi" />
         </h1>
         <p className="home-tagline">Imprensa, raça e memória</p>
 
