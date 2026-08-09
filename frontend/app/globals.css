@@ -11,7 +11,8 @@ button,input{font:inherit}button,a{color:inherit}button{cursor:pointer}a{text-de
 .shell{width:min(calc(100% - 40px),var(--max));margin:auto}
 
 .top{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
-.brand{display:inline-flex;align-items:center;gap:.4ch;border:0;background:none;padding:4px 0;font:400 1.4rem/1 var(--serif);letter-spacing:.01em;color:var(--cream)}.brand i{color:var(--ember);font-style:normal}
+.brand{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:4px 0;font:400 1.4rem/1 var(--serif);letter-spacing:.01em;color:var(--cream)}
+.brand-mark{height:22px;width:auto;display:block}
 .nav{display:flex;gap:24px;color:var(--muted);font-size:.84rem}.nav a,.nav button{border:0;background:none;padding:8px 0;color:var(--muted)}.nav a:hover,.nav button:hover{color:var(--cream)}
 
 /* HOME */
