@@ -54,6 +54,11 @@ function ResultsInner({ q }: { q: string }) {
     () => (result ? applyFilters(result.hits, filters) : []),
     [result, filters],
   );
+  const total = result?.total ?? 0;
+  const hasFilters =
+    filters.sources.length > 0 ||
+    filters.entities.length > 0 ||
+    filters.period !== "all";
   const setSort = (sort: Sort) => setFilters((f) => ({ ...f, sort }));
 
   return (
@@ -65,8 +70,8 @@ function ResultsInner({ q }: { q: string }) {
 
         <div className="summary">
           <div className="count">
-            <b>{loading ? "…" : rows.length}</b> matérias{" "}
-            <span className="for">para “{q || "tudo"}”</span>
+            <b>{loading ? "…" : hasFilters ? `${rows.length} de ${total}` : total}</b>{" "}
+            matérias <span className="for">para “{q || "tudo"}”</span>
           </div>
           <div className="sort" role="group" aria-label="Ordenação">
             <button
