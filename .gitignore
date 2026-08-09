@@ -1,4 +1,10 @@
-*.pyc
-__pycache__/*
-cmds.txt
-.log
+# Segredos / ambiente (nunca versionar)
+.env
+.env.local
+*.env.local
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Dependências e build do Node/Next vivem em frontend/.gitignore
