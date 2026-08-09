@@ -20,9 +20,11 @@ export default function HomeHero() {
   return (
     <section className="home">
       <div className="hero fade">
-        <h1>
-          Imprensa, <em>raça</em> e memória.
+        <h1 className="home-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-zumbi-branco.png" alt="Zumbi" />
         </h1>
+        <p className="home-tagline">Imprensa, raça e memória</p>
 
         <SearchBar autoFocus />
 
