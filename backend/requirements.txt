@@ -1,0 +1,8 @@
+flask
+flask-restx
+sqlalchemy
+sqlalchemy-utils
+python-dotenv
+markdown
+pymysql
+pytest
