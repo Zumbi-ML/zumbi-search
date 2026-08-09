@@ -1,0 +1,484 @@
+<style>
+  :root{
+    --ground:#2A100C;
+    --ground-2:#37160F;
+    --ground-3:#200B08;
+    --card:#3A190F;
+    --card-hover:#45200F;
+    --line:rgba(242,98,46,.16);
+    --line-soft:rgba(244,231,221,.08);
+    --ember:#F2622E;
+    --ember-2:#FF824C;
+    --amber:#E8A15A;
+    --cream:#F4E7DD;
+    --muted:#C6A292;
+    --muted-2:#9B7768;
+    --focus:#FF824C;
+
+    /* entity category hues — warm, desaturated, so ember stays the star */
+    --e-pessoa:#E8A27A;
+    --e-mov:#E0713F;
+    --e-cidade:#C79A78;
+    --e-org:#8FB0A4;
+    --e-pais:#B598B8;
+    --e-obra:#CBA75E;
+    --e-edu:#9FB07E;
+
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+
+    --maxw:1200px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--ground);
+    color:var(--cream);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  a{color:inherit}
+  button{font-family:inherit}
+  ::selection{background:var(--ember);color:#1c0906}
+
+  /* faint archival arcs, bottom-right, like drafting lines */
+  .bg-arcs{position:fixed;right:-14vw;bottom:-26vh;width:74vw;height:74vw;max-width:1050px;max-height:1050px;pointer-events:none;z-index:0;opacity:.55}
+  .bg-arcs circle{fill:none;stroke:var(--ember);stroke-width:1;opacity:.12}
+  .bg-vig{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 90% at 50% -10%,rgba(255,130,76,.08),transparent 60%);}
+
+  .wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+  /* ---------- top bar ---------- */
+  header.top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;
+    padding:20px clamp(18px,4vw,40px);max-width:var(--maxw);margin:0 auto}
+  .brand{display:flex;align-items:center;gap:.5ch;font-family:var(--serif);font-size:1.5rem;letter-spacing:.01em;
+    background:none;border:0;color:var(--cream);cursor:pointer;padding:0}
+  .brand b{font-weight:700}
+  .brand .mk{color:var(--ember);font-weight:700;transform:translateY(-1px)}
+  nav.links{display:flex;gap:26px;align-items:center}
+  nav.links a{font-size:.9rem;color:var(--muted);text-decoration:none}
+  nav.links a:hover{color:var(--cream)}
+  .proto{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--amber);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap}
+  @media(max-width:720px){nav.links a{display:none}}
+
+  /* ---------- HOME ---------- */
+  #home{min-height:calc(100vh - 76px);display:flex;flex-direction:column;justify-content:center;padding:40px 0 70px}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);
+    display:flex;align-items:center;gap:10px;justify-content:center}
+  .eyebrow::before,.eyebrow::after{content:"";height:1px;width:34px;background:var(--line)}
+  h1.hero{font-family:var(--sans);font-weight:600;text-align:center;text-wrap:balance;
+    font-size:clamp(2.3rem,6vw,4.4rem);line-height:1.03;letter-spacing:-.02em;margin:.5em auto .35em;max-width:15ch}
+  h1.hero em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ember)}
+  .sub{text-align:center;color:var(--muted);font-size:clamp(1rem,2.2vw,1.2rem);max-width:52ch;margin:0 auto 2.4em}
+
+  form.search{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto;width:100%;
+    background:var(--ground-2);border:1px solid var(--line);border-radius:999px;padding:7px 7px 7px 22px;
+    box-shadow:0 22px 50px -30px rgba(0,0,0,.8);transition:border-color .2s,box-shadow .2s}
+  form.search:focus-within{border-color:var(--ember);box-shadow:0 22px 60px -28px rgba(242,98,46,.5)}
+  form.search .ic{color:var(--muted);flex:none;display:flex}
+  form.search input{flex:1;min-width:0;background:none;border:0;color:var(--cream);font-size:1.06rem;padding:14px 6px;outline:none}
+  form.search input::placeholder{color:var(--muted-2)}
+  .go{flex:none;border:0;background:var(--ember);color:#210a06;font-weight:600;font-size:.98rem;
+    border-radius:999px;padding:13px 24px;cursor:pointer;transition:background .18s,transform .18s}
+  .go:hover{background:var(--ember-2)}
+  .go:active{transform:scale(.97)}
+
+  .examples{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:720px;margin:20px auto 0}
+  .chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:7px 15px;font-size:.86rem;cursor:pointer;transition:.16s}
+  .chip:hover{border-color:var(--ember);color:var(--cream)}
+
+  .acervo{display:flex;flex-wrap:wrap;gap:0;justify-content:center;margin:56px auto 0;max-width:760px;
+    border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;background:rgba(32,11,8,.4)}
+  .acervo .stat{flex:1 1 180px;padding:18px 22px;text-align:center;border-right:1px solid var(--line-soft)}
+  .acervo .stat:last-child{border-right:0}
+  .acervo .n{font-family:var(--mono);font-size:1.5rem;color:var(--cream);font-variant-numeric:tabular-nums}
+  .acervo .l{font-size:.74rem;text-transform:uppercase;letter-spacing:.13em;color:var(--muted-2);margin-top:4px}
+
+  /* ---------- RESULTS ---------- */
+  #results{display:none;padding:14px 0 90px}
+  #results.on{display:block}
+  .rbar{position:sticky;top:0;z-index:4;background:linear-gradient(var(--ground) 72%,rgba(42,16,12,0));
+    padding:12px 0 16px;margin-bottom:8px}
+  .rbar .row{display:flex;gap:12px;align-items:center}
+  form.search.mini{margin:0;flex:1;padding:5px 6px 5px 18px;box-shadow:none}
+  form.search.mini input{font-size:.98rem;padding:10px 4px}
+  form.search.mini .go{padding:10px 18px;font-size:.9rem}
+
+  .layout{display:grid;grid-template-columns:248px 1fr;gap:30px;align-items:start}
+  @media(max-width:840px){.layout{grid-template-columns:1fr}}
+
+  aside.facets{position:sticky;top:78px;display:flex;flex-direction:column;gap:24px}
+  @media(max-width:840px){aside.facets{position:static}}
+  .facet h3{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted-2);
+    margin:0 0 10px;display:flex;justify-content:space-between}
+  .facet ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .facet li button{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;
+    background:none;border:0;color:var(--muted);padding:6px 8px;border-radius:7px;cursor:pointer;font-size:.88rem;text-align:left;transition:.14s}
+  .facet li button:hover{background:var(--ground-2);color:var(--cream)}
+  .facet li button.active{background:rgba(242,98,46,.14);color:var(--cream)}
+  .facet li .c{font-family:var(--mono);font-size:.76rem;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .facet li button.active .c{color:var(--ember)}
+  .period{display:flex;gap:6px;flex-wrap:wrap}
+  .period button{flex:1;min-width:56px}
+
+  .results-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .results-head .cnt{color:var(--muted);font-size:.92rem}
+  .results-head .cnt b{color:var(--cream);font-family:var(--mono)}
+  .sort{display:flex;gap:4px;background:var(--ground-2);border:1px solid var(--line-soft);border-radius:999px;padding:3px}
+  .sort button{background:none;border:0;color:var(--muted);font-size:.82rem;padding:6px 14px;border-radius:999px;cursor:pointer}
+  .sort button.active{background:var(--ember);color:#210a06;font-weight:600}
+
+  .cards{display:flex;flex-direction:column;gap:14px}
+  article.card{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:20px 22px;cursor:pointer;
+    transition:transform .16s,border-color .16s,background .16s}
+  article.card:hover{transform:translateY(-2px);border-color:var(--line);background:var(--card-hover)}
+  .card .meta{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--muted-2);margin-bottom:8px;flex-wrap:wrap}
+  .card .src{color:var(--amber);font-weight:600}
+  .card .dot{width:3px;height:3px;border-radius:50%;background:var(--muted-2)}
+  .card h2{font-family:var(--serif);font-weight:600;font-size:1.24rem;line-height:1.25;margin:0 0 8px;color:var(--cream);text-wrap:balance}
+  .card p{margin:0 0 14px;color:var(--muted);font-size:.94rem;line-height:1.55}
+  .card p mark{background:rgba(242,98,46,.22);color:var(--cream);padding:0 2px;border-radius:3px}
+  .card .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .ents{display:flex;flex-wrap:wrap;gap:6px}
+  .ent{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;color:var(--muted);
+    border:1px solid var(--line-soft);border-radius:999px;padding:3px 10px 3px 8px;background:rgba(0,0,0,.14)}
+  .ent .k{width:7px;height:7px;border-radius:50%}
+  .out{display:inline-flex;align-items:center;gap:6px;color:var(--ember);font-size:.85rem;font-weight:600;
+    text-decoration:none;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:7px 14px;transition:.16s}
+  .out:hover{background:var(--ember);color:#210a06}
+
+  .empty{text-align:center;color:var(--muted-2);padding:60px 0;font-size:.95rem}
+
+  /* ---------- drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(10,4,3,.62);opacity:0;visibility:hidden;transition:.24s;z-index:20}
+  .scrim.on{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,94vw);background:var(--ground-2);
+    border-left:1px solid var(--line);z-index:21;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+    display:flex;flex-direction:column;box-shadow:-30px 0 60px -30px rgba(0,0,0,.8)}
+  .drawer.on{transform:none}
+  .drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line-soft)}
+  .drawer .dh .src{color:var(--amber);font-weight:600;font-size:.82rem}
+  .drawer .x{background:none;border:1px solid var(--line-soft);color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1}
+  .drawer .x:hover{color:var(--cream);border-color:var(--line)}
+  .drawer .db{padding:24px;overflow-y:auto}
+  .drawer h2{font-family:var(--serif);font-size:1.5rem;line-height:1.22;margin:0 0 12px;text-wrap:balance}
+  .drawer .body{color:var(--muted);font-size:.96rem;line-height:1.65}
+  .drawer .body mark{background:rgba(242,98,46,.22);color:var(--cream);padding:0 2px;border-radius:3px}
+  .why{margin:18px 0;padding:14px 16px;border-left:2px solid var(--ember);background:rgba(242,98,46,.07);border-radius:0 8px 8px 0;
+    font-size:.86rem;color:var(--muted)}
+  .why b{color:var(--cream)}
+  .drawer .lbl{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted-2);margin:22px 0 10px}
+  .drawer .df{padding:18px 24px;border-top:1px solid var(--line-soft);display:flex;gap:10px}
+  .btn-primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ember);color:#210a06;
+    font-weight:600;border-radius:999px;padding:13px;text-decoration:none;transition:.16s}
+  .btn-primary:hover{background:var(--ember-2)}
+
+  footer.foot{position:relative;z-index:1;border-top:1px solid var(--line-soft);margin-top:40px;padding:22px 0;
+    color:var(--muted-2);font-size:.8rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  footer.foot em{font-family:var(--serif);font-style:italic;color:var(--muted)}
+
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+  .fade{animation:fade .7s cubic-bezier(.2,.7,.2,1) both}
+  .fade.d1{animation-delay:.05s}.fade.d2{animation-delay:.12s}.fade.d3{animation-delay:.2s}.fade.d4{animation-delay:.3s}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+
+<svg class="bg-arcs" viewBox="0 0 600 600" aria-hidden="true">
+  <circle cx="600" cy="600" r="180"/><circle cx="600" cy="600" r="300"/>
+  <circle cx="600" cy="600" r="420"/><circle cx="600" cy="600" r="540"/>
+  <circle cx="600" cy="600" r="660"/>
+</svg>
+<div class="bg-vig"></div>
+
+<header class="top">
+  <button class="brand" id="brandBtn" aria-label="Zumbi — início"><span class="mk">‹</span> <b>zumbi</b></button>
+  <nav class="links" aria-label="Seções">
+    <a href="#" onclick="return false">Buscar</a>
+    <a href="#" onclick="return false">Análises</a>
+    <a href="#" onclick="return false">Sobre o acervo</a>
+  </nav>
+  <span class="proto">protótipo · dados ilustrativos</span>
+</header>
+
+<main class="wrap">
+  <!-- ============ HOME ============ -->
+  <section id="home">
+    <p class="eyebrow fade">Buscador analítico de imprensa</p>
+    <h1 class="hero fade d1">Como a imprensa fala da <em>população negra</em></h1>
+    <p class="sub fade d2">Pesquise milhares de matérias da imprensa brasileira, leia um trecho e vá direto à fonte original.</p>
+
+    <form class="search fade d3" id="homeForm" role="search">
+      <span class="ic" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <input id="homeInput" type="search" autocomplete="off" aria-label="Buscar matérias" placeholder="racismo estrutural">
+      <button class="go" type="submit">Buscar</button>
+    </form>
+
+    <div class="examples fade d3" id="examples" aria-label="Buscas de exemplo">
+      <button class="chip">racismo</button>
+      <button class="chip">cotas raciais</button>
+      <button class="chip">George Floyd</button>
+      <button class="chip">Marielle Franco</button>
+      <button class="chip">Black Lives Matter</button>
+      <button class="chip">caso Carrefour</button>
+    </div>
+
+    <div class="acervo fade d4" aria-label="Sobre o acervo">
+      <div class="stat"><div class="n">5.389</div><div class="l">matérias</div></div>
+      <div class="stat"><div class="n">2011–2022</div><div class="l">período</div></div>
+      <div class="stat"><div class="n">34+</div><div class="l">veículos</div></div>
+      <div class="stat"><div class="n">14</div><div class="l">tipos de entidade</div></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" aria-label="Resultados da busca">
+    <div class="rbar">
+      <div class="row">
+        <form class="search mini" id="resForm" role="search">
+          <span class="ic" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input id="resInput" type="search" autocomplete="off" aria-label="Buscar matérias">
+          <button class="go" type="submit">Buscar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="facets" aria-label="Filtros">
+        <div class="facet">
+          <h3>Período</h3>
+          <div class="period" id="fPeriod">
+            <button data-p="all" class="active">Tudo</button>
+            <button data-p="2011">2011–15</button>
+            <button data-p="2016">2016–19</button>
+            <button data-p="2020">2020–22</button>
+          </div>
+        </div>
+        <div class="facet">
+          <h3>Veículo</h3>
+          <ul id="fSource"></ul>
+        </div>
+        <div class="facet">
+          <h3>Pessoas</h3>
+          <ul id="fPeople"></ul>
+        </div>
+      </aside>
+
+      <div>
+        <div class="results-head">
+          <div class="cnt"><b id="resCount">0</b> matérias para <b id="resTerm" style="color:var(--ember)"></b></div>
+          <div class="sort" role="group" aria-label="Ordenar">
+            <button data-s="rel" class="active">Relevância</button>
+            <button data-s="date">Mais recentes</button>
+          </div>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <span>Zumbi · protótipo de interface · trecho + link para não competir com o tráfego da imprensa</span>
+  <span><em>Zumbi</em>, de Zumbi dos Palmares.</span>
+</footer>
+
+<!-- drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Detalhe da matéria" aria-hidden="true">
+  <div class="dh"><span class="src" id="dSrc"></span><button class="x" id="dClose" aria-label="Fechar">×</button></div>
+  <div class="db">
+    <div class="meta" style="color:var(--muted-2);font-size:.78rem;margin-bottom:8px" id="dMeta"></div>
+    <h2 id="dTitle"></h2>
+    <div class="body" id="dBody"></div>
+    <div class="why" id="dWhy"></div>
+    <div class="lbl">Entidades reconhecidas pelo modelo</div>
+    <div class="ents" id="dEnts"></div>
+  </div>
+  <div class="df">
+    <a class="btn-primary" id="dLink" target="_blank" rel="noopener noreferrer">Ler no site original ↗</a>
+  </div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  var CAT = {
+    pessoa:{c:"var(--e-pessoa)",l:"Pessoa"}, movimento:{c:"var(--e-mov)",l:"Movimento"},
+    cidade:{c:"var(--e-cidade)",l:"Cidade"}, org:{c:"var(--e-org)",l:"Organização"},
+    pais:{c:"var(--e-pais)",l:"País"}, obra:{c:"var(--e-obra)",l:"Obra"}, edu:{c:"var(--e-edu)",l:"Educacional"}
+  };
+
+  var DATA = [
+    {t:"Morte de George Floyd completa um ano e reacende o debate sobre racismo",
+     s:"BBC News Brasil", d:"2021-05-25", home:"https://www.bbc.com/portuguese",
+     x:"O assassinato de George Floyd por um policial em Minneapolis levou milhões às ruas sob a bandeira do Black Lives Matter e teve forte eco no Brasil, um ano depois.",
+     e:{pessoa:["George Floyd"],movimento:["Black Lives Matter"],pais:["Estados Unidos"]},
+     why:'Casou com <b>“George Floyd”</b> no título e no corpo. Entidade <b>Pessoa</b> mais citada no acervo (588 menções).'},
+    {t:"Um ano após a morte de João Alberto, Carrefour fecha acordo de R$ 115 milhões",
+     s:"Estadão", d:"2021-11-19", home:"https://www.estadao.com.br",
+     x:"O acordo, homologado pela Justiça, prevê medidas de combate ao racismo após a morte de João Alberto Silveira Freitas, espancado em uma unidade do Carrefour em Porto Alegre.",
+     e:{pessoa:["João Alberto Silveira Freitas"],org:["Carrefour"],cidade:["Porto Alegre"]},
+     why:'Casou com <b>“Carrefour”</b> e <b>“racismo”</b>. Entidade <b>Organização</b>: Carrefour.'},
+    {t:"Cliente negro diz ter sofrido racismo em restaurante de Léo Paixão",
+     s:"Folha de S.Paulo", d:"2021-08-19", home:"https://www.folha.uol.com.br",
+     x:"O produtor cultural Elizeu da Silva Bianco, 37, que é negro, registrou uma queixa de racismo após ser abordado no Nico Sanduíches, um dos restaurantes do chef Léo Paixão, em Belo Horizonte.",
+     e:{pessoa:["Léo Paixão"],cidade:["Belo Horizonte"]},
+     why:'Casou com <b>“racismo”</b> no corpo. Veículo de maior cobertura no acervo (Folha, 1.581 matérias).'},
+    {t:"Cotas raciais nas universidades completam uma década de avanços",
+     s:"G1", d:"2022-08-29", home:"https://g1.globo.com",
+     x:"Dez anos após a Lei de Cotas, pesquisadores avaliam o impacto da reserva de vagas para estudantes negros nas universidades públicas brasileiras.",
+     e:{edu:["USP"],org:["MEC"],cidade:["São Paulo"]},
+     why:'Casou com <b>“cotas raciais”</b>. Entidade <b>Educacional</b>: USP.'},
+    {t:"Após comentário racista, Ana Maria Braga diz que errou e pede desculpa",
+     s:"F5 · Folha", d:"2020-06-02", home:"https://f5.folha.uol.com.br",
+     x:"A apresentadora se retratou ao vivo no ‘Mais Você’ desta terça-feira (2), pedindo desculpas por uma fala considerada racista no programa do dia anterior.",
+     e:{pessoa:["Ana Maria Braga"],org:["Globo"]},
+     why:'Casou com <b>“racista”</b> no título. Entidade <b>Pessoa</b>: Ana Maria Braga.'},
+    {t:"Marielle Franco: relembre a trajetória da vereadora do Rio",
+     s:"O Globo", d:"2018-03-15", home:"https://oglobo.globo.com",
+     x:"Socióloga, feminista e defensora dos direitos humanos, Marielle Franco foi assassinada no Rio de Janeiro aos 38 anos, marcando a política brasileira.",
+     e:{pessoa:["Marielle Franco"],cidade:["Rio de Janeiro"]},
+     why:'Casou com <b>“Marielle Franco”</b>. Entidade <b>Pessoa</b> com forte presença no acervo.'},
+    {t:"5 marcas que usaram estereótipos racistas em sua publicidade",
+     s:"Exame", d:"2020-07-01", home:"https://exame.com",
+     x:"De xaropes a produtos de limpeza, um levantamento mapeia campanhas que reforçaram estereótipos racistas ao longo de décadas no Brasil e no mundo.",
+     e:{obra:["Aunt Jemima"],pais:["Estados Unidos"]},
+     why:'Casou com <b>“racistas”</b> no título. Entidade <b>Obra/marca</b> reconhecida.'},
+    {t:"PSG e Basaksehir deixam o campo após acusação de racismo na Champions",
+     s:"Estadão", d:"2020-12-08", home:"https://www.estadao.com.br",
+     x:"Jogadores das duas equipes abandonaram a partida da Liga dos Campeões após um integrante da arbitragem ser acusado de racismo contra um auxiliar técnico.",
+     e:{org:["PSG"],pais:["França"]},
+     why:'Casou com <b>“racismo”</b> no corpo. Entidade <b>Organização</b>: PSG.'}
+  ];
+
+  var SOURCES = [["Folha de S.Paulo",1581],["Estadão",966],["F5 · Folha",265],["Catraca Livre",202],["G1",171],["Exame",110],["BBC News Brasil",74],["O Globo",38]];
+  var PEOPLE = [["George Floyd",588],["Jair Bolsonaro",459],["Lula",117],["João Alberto Silveira Freitas",109],["Marielle Franco",96]];
+
+  // ---- state ----
+  var state={term:"racismo",source:null,person:null,period:"all",sort:"rel"};
+
+  var $=function(s){return document.querySelector(s)};
+  var el=function(t,c,h){var n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n};
+  function fmtDate(d){var m=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];var p=d.split("-");return p[2]+" "+m[+p[1]-1]+" "+p[0];}
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+  function hl(text,term){ // highlight query terms by composing nodes (no innerHTML injection of raw text)
+    var safe=esc(text); if(!term)return safe;
+    var words=term.split(/\s+/).filter(function(w){return w.length>2});
+    words.forEach(function(w){safe=safe.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")});
+    return safe;
+  }
+  function entChips(e){
+    var out=[];Object.keys(e).forEach(function(k){(e[k]||[]).forEach(function(v){
+      var cat=CAT[k]||{c:"var(--muted)",l:k};
+      out.push('<span class="ent"><span class="k" style="background:'+cat.c+'"></span>'+esc(v)+'</span>');
+    })});return out.join("");
+  }
+
+  // ---- filtering ----
+  function periodMatch(d){if(state.period==="all")return true;var y=+d.slice(0,4);
+    if(state.period==="2011")return y<=2015;if(state.period==="2016")return y>=2016&&y<=2019;return y>=2020;}
+  function filtered(){
+    var t=state.term.toLowerCase();
+    var r=DATA.filter(function(a){
+      var hay=(a.t+" "+a.x+" "+Object.values(a.e).flat().join(" ")).toLowerCase();
+      if(t&&hay.indexOf(t)<0)return false;
+      if(state.source&&a.s!==state.source)return false;
+      if(state.person&&!(a.e.pessoa||[]).some(function(p){return p===state.person}))return false;
+      if(!periodMatch(a.d))return false;
+      return true;
+    });
+    if(state.sort==="date")r=r.slice().sort(function(a,b){return b.d<a.d?-1:1});
+    return r;
+  }
+
+  // ---- render ----
+  function renderFacet(ul,rows,key){
+    ul.innerHTML="";
+    rows.forEach(function(row){
+      var li=el("li");var b=el("button",null,'<span>'+esc(row[0])+'</span><span class="c">'+row[1].toLocaleString("pt-BR")+'</span>');
+      if(state[key]===row[0])b.classList.add("active");
+      b.onclick=function(){state[key]=(state[key]===row[0])?null:row[0];render();};
+      li.appendChild(b);ul.appendChild(li);
+    });
+  }
+  function renderCards(){
+    var list=filtered(),c=$("#cards");c.innerHTML="";
+    $("#resCount").textContent=list.length;
+    $("#resTerm").textContent=state.term?('“'+state.term+'”'):"tudo";
+    if(!list.length){c.appendChild(el("div","empty","Nenhuma matéria encontrada com esses filtros. Tente afrouxar o período ou o veículo."));return;}
+    list.forEach(function(a,i){
+      var card=el("article","card");
+      card.innerHTML=
+        '<div class="meta"><span class="src">'+esc(a.s)+'</span><span class="dot"></span><span>'+fmtDate(a.d)+'</span></div>'+
+        '<h2>'+esc(a.t)+'</h2>'+
+        '<p>'+hl(a.x,state.term)+'</p>'+
+        '<div class="foot"><div class="ents">'+entChips(a.e)+'</div>'+
+        '<a class="out" href="'+a.home+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Ler no site original ↗</a></div>';
+      card.onclick=function(){openDrawer(a)};
+      c.appendChild(card);
+    });
+  }
+  function render(){
+    renderFacet($("#fSource"),SOURCES,"source");
+    renderFacet($("#fPeople"),PEOPLE,"person");
+    document.querySelectorAll("#fPeriod button").forEach(function(b){b.classList.toggle("active",b.dataset.p===state.period)});
+    document.querySelectorAll(".sort button").forEach(function(b){b.classList.toggle("active",b.dataset.s===state.sort)});
+    renderCards();
+  }
+
+  // ---- drawer ----
+  function openDrawer(a){
+    $("#dSrc").textContent=a.s;
+    $("#dMeta").textContent=fmtDate(a.d);
+    $("#dTitle").textContent=a.t;
+    $("#dBody").innerHTML="<p>"+hl(a.x,state.term)+" "+esc("A reportagem completa segue no veículo de origem — o Zumbi mostra apenas o início para não competir com o tráfego da imprensa.")+"</p>";
+    $("#dWhy").innerHTML='<b>Por que apareceu:</b> '+a.why;
+    $("#dEnts").innerHTML=entChips(a.e);
+    $("#dLink").href=a.home;
+    $("#scrim").classList.add("on");$("#drawer").classList.add("on");$("#drawer").setAttribute("aria-hidden","false");
+  }
+  function closeDrawer(){$("#scrim").classList.remove("on");$("#drawer").classList.remove("on");$("#drawer").setAttribute("aria-hidden","true");}
+
+  // ---- navigation ----
+  function goResults(term){
+    state.term=term;
+    $("#resInput").value=term;
+    $("#home").style.display="none";$("#results").classList.add("on");
+    window.scrollTo(0,0);render();
+  }
+  function goHome(){$("#results").classList.remove("on");$("#home").style.display="";closeDrawer();}
+
+  // ---- wire ----
+  $("#homeForm").addEventListener("submit",function(e){e.preventDefault();goResults($("#homeInput").value.trim()||"racismo")});
+  $("#resForm").addEventListener("submit",function(e){e.preventDefault();state.term=$("#resInput").value.trim();render()});
+  $("#examples").addEventListener("click",function(e){if(e.target.classList.contains("chip")){$("#homeInput").value=e.target.textContent;goResults(e.target.textContent)}});
+  document.querySelectorAll("#fPeriod button").forEach(function(b){b.onclick=function(){state.period=b.dataset.p;render()}});
+  document.querySelectorAll(".sort button").forEach(function(b){b.onclick=function(){state.sort=b.dataset.s;render()}});
+  $("#brandBtn").addEventListener("click",goHome);
+  $("#dClose").addEventListener("click",closeDrawer);
+  $("#scrim").addEventListener("click",closeDrawer);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer()});
+
+  // rotating placeholder on home
+  var ph=["racismo estrutural","cotas raciais","George Floyd","Marielle Franco","Black Lives Matter","polícia e violência","cultura afro-brasileira"],pi=0;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!reduce){setInterval(function(){pi=(pi+1)%ph.length;var inp=$("#homeInput");if(inp)inp.placeholder=ph[pi]},2600);}
+})();
+</script>

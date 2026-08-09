@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zumbi — imprensa, raça e memória</title>
+<style>
+:root{
+  --ink:#210b08;--ground:#2a100c;--surface:#32140f;--cream:#f4e7dd;--muted:#c6a292;--quiet:#9b7768;
+  --ember:#f2622e;--ember2:#ff7844;--rule:rgba(244,231,221,.13);--hot:rgba(242,98,46,.38);
+  --person:#e8a27a;--movement:#e0713f;--place:#c79a78;--org:#8fb0a4;--country:#b598b8;--work:#cba75e;--education:#9fb07e;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --max:74rem;--ease:cubic-bezier(.2,.7,.2,1)
+}
+*{box-sizing:border-box}html{color-scheme:dark}html,body{margin:0;min-height:100%}
+body{background:var(--ground);color:var(--cream);font-family:var(--sans);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}button,a{color:inherit}button{cursor:pointer}a{text-decoration:none}::selection{background:var(--ember);color:var(--ink)}
+.shell{width:min(calc(100% - 40px),var(--max));margin:auto}
+.top{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.brand{border:0;background:none;padding:4px 0;font:400 1.4rem/1 var(--serif);letter-spacing:.01em}.brand i{color:var(--ember);font-style:normal}
+.nav{display:flex;gap:24px;color:var(--muted);font-size:.84rem}.nav button{border:0;background:none;padding:8px 0}.nav button:hover{color:var(--cream)}
+
+/* ---------- HOME (centralizada, estilo mecanismo de busca) ---------- */
+.home{min-height:calc(100vh - 70px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 0 90px}
+.hero{width:100%;max-width:680px}
+.hero h1{font:400 clamp(1.9rem,4.2vw,3rem)/1.08 var(--serif);letter-spacing:-.025em;margin:0 auto;max-width:16ch}
+.hero h1 em{font-style:italic;color:var(--ember)}
+.search{display:flex;align-items:center;gap:12px;margin:clamp(34px,5vw,52px) auto 0;max-width:600px;border-bottom:1px solid var(--muted);transition:border-color .14s}
+.search:focus-within{border-color:var(--ember)}
+.search svg{flex:none;color:var(--muted)}
+.search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--cream);padding:13px 0;font-size:1.05rem;text-align:left}
+.search input::placeholder{color:var(--quiet)}
+.search button.go{border:0;background:none;color:var(--ember);font-weight:650;padding:13px 0;white-space:nowrap}.search button.go:hover{color:var(--ember2)}
+.examples{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ex-toggle{border:0;background:none;color:var(--muted);font-size:.82rem;padding:4px 8px}.ex-toggle:hover{color:var(--cream)}.ex-toggle .car{color:var(--ember);display:inline-block;transition:transform .18s}.ex-toggle[aria-expanded="true"] .car{transform:rotate(180deg)}
+.ex-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px}
+.ex-list[hidden]{display:none}
+.ex-list button{border:1px solid var(--rule);background:none;color:var(--muted);border-radius:999px;padding:6px 14px;font-size:.82rem;transition:.14s}
+.ex-list button:hover{border-color:var(--ember);color:var(--cream)}
+.archive-note{margin:30px 0 0;color:var(--quiet);font:400 .74rem/1.5 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+
+/* ---------- RESULTS ---------- */
+.results{display:none;padding:30px 0 96px}.results.on{display:block}
+.searchbar{position:sticky;top:0;z-index:4;background:linear-gradient(var(--ground) 78%,transparent);padding:12px 0 22px}
+.searchbar .search{margin:0;max-width:none}
+.searchbar .search input{padding:9px 0;font-size:1rem}.searchbar .search button.go{padding:9px 0}
+.summary{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:16px 0 26px}
+.summary h1{font:400 clamp(1.5rem,3vw,2.1rem)/1.1 var(--serif);margin:0}
+.summary h1 .number{font-family:var(--mono);font-size:.6em;color:var(--ember);letter-spacing:.02em}
+.sort{display:flex;gap:16px;color:var(--quiet);font-size:.8rem}.sort button{border:0;background:none;padding:5px 0}.sort button.active{color:var(--cream);border-bottom:1px solid var(--ember)}
+
+.result-grid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:clamp(28px,5vw,64px);align-items:start}
+.list{border-top:1px solid var(--rule)}
+.item{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:18px;padding:26px 0 28px;border-bottom:1px solid var(--rule)}
+.item:before{content:"";position:absolute;left:41px;top:0;bottom:0;width:1px;background:var(--hot);opacity:0;transition:opacity .14s}
+.item:hover:before,.item:focus-visible:before{opacity:1}
+.index{font:400 .68rem/1.6 var(--mono);color:var(--quiet);padding-top:2px;font-variant-numeric:tabular-nums}
+.meta{font:500 .68rem/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-variant-numeric:tabular-nums}.meta .source{color:var(--muted)}
+.item h2{font:400 clamp(1.2rem,2vw,1.5rem)/1.18 var(--serif);letter-spacing:-.01em;margin:7px 0 8px;max-width:32ch;transition:color .14s}.item:hover h2{color:var(--ember)}
+.snippet{color:var(--muted);font-size:.9rem;line-height:1.55;margin:0;max-width:68ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.snippet mark{color:var(--cream);background:linear-gradient(transparent 62%,rgba(242,98,46,.5) 62%);padding:0}
+.item-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}
+.entities{display:flex;gap:6px;flex-wrap:wrap}
+.entity{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:3px 9px 3px 7px;color:var(--muted);font-size:.72rem}
+.entity i{width:6px;height:6px;border-radius:50%;background:var(--entity);flex:none}
+.source-link{color:var(--ember);font-size:.78rem;white-space:nowrap}.source-link:hover{text-decoration:underline}
+.empty{padding:64px 0;color:var(--muted);font-family:var(--serif);font-size:1.25rem}
+
+/* filtros à direita */
+.filters{position:sticky;top:76px;display:flex;flex-direction:column;gap:26px}
+.filter h2{margin:0 0 10px;font:500 .66rem/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--quiet)}
+.filter .opt{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;color:var(--muted);padding:5px 0;font-size:.82rem;text-align:left}
+.filter .opt span:last-child{font-family:var(--mono);color:var(--quiet);font-size:.72rem}
+.filter .opt.active,.filter .opt:hover{color:var(--cream)}
+.filter .opt.active span:first-child:before{content:"— ";color:var(--ember)}
+.cats{display:flex;flex-wrap:wrap;gap:7px}
+.cat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:5px 11px 5px 9px;color:var(--muted);font-size:.75rem;background:none;transition:.14s}
+.cat i{width:7px;height:7px;border-radius:50%;background:var(--entity);flex:none}
+.cat:hover{color:var(--cream);border-color:var(--hot)}
+.cat.active{color:var(--cream);border-color:var(--entity);background:rgba(242,98,46,.06)}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(16,5,4,.72);opacity:0;visibility:hidden;z-index:10;transition:.24s}.scrim.on{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:11;inset:0 0 0 auto;width:min(600px,100%);background:var(--surface);border-left:1px solid var(--hot);transform:translateX(100%);transition:transform .3s var(--ease);display:flex;flex-direction:column}.drawer.on{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,5vw,40px);border-bottom:1px solid var(--rule)}
+.close{border:0;background:none;color:var(--muted);font-size:1.5rem;padding:4px}.close:hover{color:var(--cream)}
+.drawer-body{overflow:auto;padding:clamp(28px,6vw,52px) clamp(20px,7vw,58px)}
+.drawer h2{font:400 clamp(1.6rem,4vw,2.3rem)/1.12 var(--serif);letter-spacing:-.02em;margin:10px 0 22px}
+.drawer-text{font:400 1rem/1.72 var(--serif);color:var(--muted)}
+.match{margin:28px 0 22px;padding:12px 0 12px 18px;border-left:1px solid var(--ember);color:var(--muted);font-size:.82rem}.match b{color:var(--cream);font-weight:500}
+.label{margin:24px 0 10px;color:var(--quiet);font:500 .66rem var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.drawer-foot{margin-top:auto;border-top:1px solid var(--rule);padding:18px clamp(20px,5vw,40px)}
+.primary{display:inline-block;color:var(--ember);font-weight:650}.primary:hover{text-decoration:underline}
+.demo-note{border-top:1px solid var(--rule);padding:20px 0;color:var(--quiet);font-size:.72rem}
+
+:focus-visible{outline:2px solid var(--ember2);outline-offset:4px}
+.fade{animation:enter .32s var(--ease) both}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+
+@media(max-width:820px){
+  .result-grid{grid-template-columns:1fr}
+  .filters{position:static;flex-direction:row;gap:20px;overflow:auto;padding-bottom:6px;order:-1;border-bottom:1px solid var(--rule);margin-bottom:6px}
+  .filter{min-width:150px}
+  .cats{flex-wrap:nowrap}
+}
+@media(max-width:560px){
+  .shell{width:min(calc(100% - 28px),var(--max))}.top{height:62px}.nav{gap:14px}
+  .home{min-height:calc(100vh - 62px)}
+  .summary{display:block}.sort{margin-top:14px}
+  .item{grid-template-columns:30px 1fr;gap:12px}.item:before{left:29px}
+  .entity:nth-child(n+4){display:none}
+  .source-link{font-size:0}.source-link:after{content:"↗";font-size:1rem}
+  .drawer{border-left:0}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top shell">
+  <button class="brand" id="brand" aria-label="Zumbi — início"><i>‹</i> zumbi</button>
+  <nav class="nav" aria-label="Navegação"><button id="navArchive">Acervo</button><button id="navAbout">Sobre</button></nav>
+</header>
+
+<main class="shell">
+  <!-- HOME -->
+  <section class="home" id="home">
+    <div class="hero fade">
+      <h1>Imprensa, <em>raça</em> e memória.</h1>
+      <form class="search" id="homeSearch" role="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="homeInput" type="search" aria-label="Buscar no acervo" placeholder="Busque por tema, pessoa ou lugar" autocomplete="off">
+        <button type="submit" class="go">Buscar</button>
+      </form>
+      <div class="examples">
+        <button type="button" class="ex-toggle" id="exToggle" aria-expanded="false" aria-controls="exList">Exemplos de busca <span class="car">▾</span></button>
+        <div class="ex-list" id="exList" hidden>
+          <button type="button">racismo</button>
+          <button type="button">cotas raciais</button>
+          <button type="button">George Floyd</button>
+          <button type="button">Marielle Franco</button>
+          <button type="button">Black Lives Matter</button>
+          <button type="button">caso Carrefour</button>
+        </div>
+      </div>
+      <p class="archive-note">5.389 matérias&nbsp;&nbsp;·&nbsp;&nbsp;2011—2022</p>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="results" id="results" aria-label="Resultados">
+    <div class="searchbar">
+      <form class="search" id="resultSearch" role="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="resultInput" type="search" aria-label="Refazer busca">
+        <button class="go">Buscar</button>
+      </form>
+    </div>
+    <div class="summary">
+      <h1><span class="number" id="count">0</span> — <span id="term"></span></h1>
+      <div class="sort" role="group" aria-label="Ordenação"><button class="active" data-sort="rel">Relevância</button><button data-sort="date">Data</button></div>
+    </div>
+    <div class="result-grid">
+      <div class="list" id="list"></div>
+      <aside class="filters" aria-label="Filtros">
+        <div class="filter"><h2>Data</h2>
+          <button class="opt active" data-period="all"><span>Todas</span><span>8</span></button>
+          <button class="opt" data-period="2020"><span>2020—22</span><span>6</span></button>
+          <button class="opt" data-period="old"><span>2011—19</span><span>2</span></button>
+          <button class="opt" data-period="none"><span>Sem data</span><span>0</span></button>
+        </div>
+        <div class="filter"><h2>Fonte</h2>
+          <button class="opt" data-source="Estadão"><span>Estadão</span><span>2</span></button>
+          <button class="opt" data-source="Folha de S.Paulo"><span>Folha</span><span>1</span></button>
+          <button class="opt" data-source="BBC News Brasil"><span>BBC Brasil</span><span>1</span></button>
+        </div>
+        <div class="filter"><h2>Entidades</h2>
+          <div class="cats" id="cats"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="demo-note shell">Demonstração de interface · conteúdo ilustrativo baseado no perfil do acervo.</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Detalhe da matéria" aria-hidden="true">
+  <div class="drawer-head"><div class="meta" id="drawerMeta"></div><button class="close" id="close" aria-label="Fechar">×</button></div>
+  <div class="drawer-body"><h2 id="drawerTitle"></h2><div class="drawer-text" id="drawerText"></div><div class="match" id="drawerMatch"></div><div class="label">Entidades</div><div class="entities" id="drawerEntities"></div></div>
+  <div class="drawer-foot"><a class="primary" id="drawerLink" target="_blank" rel="noopener noreferrer"></a></div>
+</aside>
+
+<script>
+(function(){"use strict";
+var data=[
+{title:"Morte de George Floyd completa um ano e reacende debate sobre racismo",source:"BBC News Brasil",date:"2021-05-25",url:"https://www.bbc.com/portuguese",text:"O assassinato de George Floyd por um policial em Minneapolis levou milhões às ruas sob a bandeira do Black Lives Matter e teve forte eco no Brasil, um ano depois.",entities:[["George Floyd","person","Pessoa"],["Black Lives Matter","movement","Movimento"],["Estados Unidos","country","País"]]},
+{title:"Um ano após morte de João Alberto, Carrefour fecha acordo de R$ 115 milhões",source:"Estadão",date:"2021-11-19",url:"https://www.estadao.com.br",text:"O acordo prevê medidas de combate ao racismo após a morte de João Alberto Silveira Freitas, espancado em uma unidade do Carrefour em Porto Alegre.",entities:[["João Alberto","person","Pessoa"],["Carrefour","org","Organização"],["Porto Alegre","place","Cidade"]]},
+{title:"Cliente negro diz ter sofrido racismo em restaurante de Léo Paixão",source:"Folha de S.Paulo",date:"2021-08-19",url:"https://www.folha.uol.com.br",text:"O produtor cultural Elizeu da Silva Bianco registrou uma queixa de racismo após ser abordado em um dos restaurantes do chef Léo Paixão, em Belo Horizonte.",entities:[["Léo Paixão","person","Pessoa"],["Belo Horizonte","place","Cidade"]]},
+{title:"Cotas raciais nas universidades completam uma década de avanços",source:"G1",date:"2022-08-29",url:"https://g1.globo.com",text:"Dez anos após a Lei de Cotas, pesquisadores avaliam o impacto da reserva de vagas para estudantes negros nas universidades públicas brasileiras.",entities:[["USP","education","Educacional"],["MEC","org","Organização"],["São Paulo","place","Cidade"]]},
+{title:"Após comentário racista, Ana Maria Braga diz que errou e pede desculpa",source:"F5 · Folha",date:"2020-06-02",url:"https://f5.folha.uol.com.br",text:"A apresentadora se retratou ao vivo, pedindo desculpas por uma fala considerada racista no programa do dia anterior.",entities:[["Ana Maria Braga","person","Pessoa"],["Globo","org","Organização"]]},
+{title:"Marielle Franco: relembre a trajetória da vereadora do Rio",source:"O Globo",date:"2018-03-15",url:"https://oglobo.globo.com",text:"Socióloga, feminista e defensora dos direitos humanos, Marielle Franco foi assassinada no Rio de Janeiro aos 38 anos, marcando a política brasileira.",entities:[["Marielle Franco","person","Pessoa"],["Rio de Janeiro","place","Cidade"]]},
+{title:"Marcas que usaram estereótipos racistas em sua publicidade",source:"Exame",date:"2020-07-01",url:"https://exame.com",text:"Um levantamento mapeia campanhas que reforçaram estereótipos racistas ao longo de décadas no Brasil e no mundo.",entities:[["Aunt Jemima","work","Obra"],["Estados Unidos","country","País"]]},
+{title:"PSG e Basaksehir deixam o campo após acusação de racismo na Champions",source:"Estadão",date:"2020-12-08",url:"https://www.estadao.com.br",text:"Jogadores abandonaram a partida após um integrante da arbitragem ser acusado de racismo contra um auxiliar técnico.",entities:[["PSG","org","Organização"],["França","country","País"]]}
+];
+var CATS=[["person","Pessoas"],["place","Cidades"],["movement","Movimentos"],["org","Organizações"],["country","Países"],["work","Obras"],["education","Educacional"]];
+var colors={person:"var(--person)",movement:"var(--movement)",place:"var(--place)",org:"var(--org)",country:"var(--country)",work:"var(--work)",education:"var(--education)"};
+var state={term:"racismo",period:"all",source:null,category:null,sort:"rel"};
+
+function $(s){return document.querySelector(s)}
+function escapeHTML(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fdate(s){var p=s.split("-"),m=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];return p[2]+" "+m[+p[1]-1]+" "+p[0]}
+function highlight(s,q){var out=escapeHTML(s),words=q.split(/\s+/).filter(function(w){return w.length>2});words.forEach(function(w){var safe=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");out=out.replace(new RegExp("("+safe+")","gi"),"<mark>$1</mark>")});return out}
+function chips(es){return es.slice(0,3).map(function(e){return '<span class="entity" title="'+escapeHTML(e[2]+": "+e[0])+'" style="--entity:'+colors[e[1]]+'"><i></i>'+escapeHTML(e[0])+"</span>"}).join("")}
+
+function filtered(){
+  var q=state.term.toLowerCase();
+  var r=data.filter(function(a){
+    var hay=(a.title+" "+a.text+" "+a.entities.map(function(e){return e[0]}).join(" ")).toLowerCase(),year=+a.date.slice(0,4);
+    var period=state.period==="all"||(state.period==="2020"&&year>=2020)||(state.period==="old"&&year<2020);
+    var cat=!state.category||a.entities.some(function(e){return e[1]===state.category});
+    return(!q||hay.indexOf(q)>=0)&&(!state.source||a.source===state.source)&&period&&cat;
+  });
+  if(state.sort==="date")r.sort(function(a,b){return b.date.localeCompare(a.date)});
+  return r;
+}
+
+function renderCats(){
+  var wrap=$("#cats");wrap.innerHTML="";
+  CATS.forEach(function(c){
+    var n=data.filter(function(a){return a.entities.some(function(e){return e[1]===c[0]})}).length;
+    if(!n)return;
+    var b=document.createElement("button");
+    b.className="cat"+(state.category===c[0]?" active":"");
+    b.style.setProperty("--entity",colors[c[0]]);
+    b.setAttribute("aria-pressed",state.category===c[0]?"true":"false");
+    b.innerHTML='<i></i>'+c[1];
+    b.addEventListener("click",function(){state.category=state.category===c[0]?null:c[0];render()});
+    wrap.appendChild(b);
+  });
+}
+
+function render(){
+  var rows=filtered(),list=$("#list");
+  $("#count").textContent=rows.length;$("#term").textContent=state.term||"acervo";
+  list.innerHTML="";
+  if(!rows.length){list.innerHTML='<div class="empty">Nada por aqui. Remova um filtro.</div>';renderCats();return}
+  rows.forEach(function(a,i){
+    var article=document.createElement("article");article.className="item";article.tabIndex=0;
+    article.innerHTML='<div class="index">'+String(i+1).padStart(3,"0")+'</div><div>'+
+      '<div class="meta"><span class="source">'+escapeHTML(a.source)+"</span> · "+fdate(a.date)+'</div>'+
+      '<h2>'+highlight(a.title,state.term)+'</h2>'+
+      '<p class="snippet">'+highlight(a.text,state.term)+'</p>'+
+      '<div class="item-foot"><div class="entities">'+chips(a.entities)+'</div>'+
+      '<a class="source-link" href="'+a.url+'" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></div></div>';
+    article.addEventListener("click",function(e){if(!e.target.closest("a"))open(a)});
+    article.addEventListener("keydown",function(e){if(e.key==="Enter")open(a)});
+    list.appendChild(article);
+  });
+  renderCats();
+}
+
+function search(term){state.term=term.trim();$("#resultInput").value=state.term;$("#home").style.display="none";$("#results").classList.add("on");window.scrollTo(0,0);render()}
+function open(a){
+  $("#drawerMeta").textContent=a.source+" · "+fdate(a.date);
+  $("#drawerTitle").textContent=a.title;
+  $("#drawerText").innerHTML="<p>"+highlight(a.text,state.term)+"</p>";
+  $("#drawerMatch").innerHTML='<b>Correspondência</b> — “'+escapeHTML(state.term||"—")+'” no título ou trecho';
+  $("#drawerEntities").innerHTML=chips(a.entities);
+  $("#drawerLink").textContent="Ler em "+a.source+" ↗";$("#drawerLink").href=a.url;
+  $("#scrim").classList.add("on");$("#drawer").classList.add("on");$("#drawer").setAttribute("aria-hidden","false");$("#close").focus();
+}
+function close(){$("#scrim").classList.remove("on");$("#drawer").classList.remove("on");$("#drawer").setAttribute("aria-hidden","true")}
+
+$("#homeSearch").addEventListener("submit",function(e){e.preventDefault();search($("#homeInput").value||"racismo")});
+$("#resultSearch").addEventListener("submit",function(e){e.preventDefault();search($("#resultInput").value)});
+$("#brand").addEventListener("click",function(){close();$("#results").classList.remove("on");$("#home").style.display="flex"});
+$("#exToggle").addEventListener("click",function(){var l=$("#exList"),open=l.hasAttribute("hidden");if(open){l.removeAttribute("hidden")}else{l.setAttribute("hidden","")}this.setAttribute("aria-expanded",open?"true":"false")});
+$("#exList").addEventListener("click",function(e){if(e.target.tagName==="BUTTON"){$("#homeInput").value=e.target.textContent;search(e.target.textContent)}});
+document.querySelectorAll("[data-sort]").forEach(function(b){b.addEventListener("click",function(){state.sort=b.dataset.sort;document.querySelectorAll("[data-sort]").forEach(function(x){x.classList.toggle("active",x===b)});render()})});
+document.querySelectorAll("[data-period]").forEach(function(b){b.addEventListener("click",function(){state.period=b.dataset.period;document.querySelectorAll("[data-period]").forEach(function(x){x.classList.toggle("active",x===b)});render()})});
+document.querySelectorAll("[data-source]").forEach(function(b){b.addEventListener("click",function(){state.source=state.source===b.dataset.source?null:b.dataset.source;document.querySelectorAll("[data-source]").forEach(function(x){x.classList.toggle("active",state.source===x.dataset.source)});render()})});
+$("#close").addEventListener("click",close);$("#scrim").addEventListener("click",close);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+$("#navArchive").addEventListener("click",function(){search("racismo")});
+$("#navAbout").addEventListener("click",function(){alert("O Zumbi reúne matérias da imprensa brasileira sobre a população negra.")});
+})();
+</script>
+</body>
+</html>
