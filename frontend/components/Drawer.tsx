@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Article } from "@/lib/types";
-import { Highlight } from "@/lib/highlight";
+import { Highlight } from "@/components/Highlight";
 import { formatDate } from "@/lib/format";
 import EntityTags from "./EntityTags";
 

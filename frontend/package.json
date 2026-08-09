@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "node tests/e2e/smoke.mjs"
   },
   "dependencies": {
     "next": "^15.1.0",
@@ -17,6 +20,8 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "^5"
+    "playwright-core": "^1.62.1",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
   }
 }
