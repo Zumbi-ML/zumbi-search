@@ -6,11 +6,13 @@ Flask-RESTx API registration module
 
 from flask import Flask, Blueprint, request, jsonify
 from flask_restx import Api
+from werkzeug.exceptions import HTTPException
 from .articles.resources import article as articles_ns
 from .users.resources import user as users_ns
 from .stats.resources import stats as stats_ns
 from .search.resources import search as search_ns
 from db.authorizer import Authorizer
+from responder import error_body
 from markdown import markdown
 
 app = Flask(__name__)
@@ -45,11 +47,27 @@ def require_api_key():
         return None
     api_key = request.headers.get("X-Api-Key")
     if not api_key:
-        return jsonify({"message": "X-Api-Key ausente"}), 401
+        return jsonify(error_body(401, "X-Api-Key ausente")), 401
     with Authorizer() as authorizer:
         if not authorizer.is_api_key_valid(api_key):
-            return jsonify({"message": "X-Api-Key inválida"}), 401
+            return jsonify(error_body(401, "X-Api-Key inválida")), 401
     return None
+
+
+# Erros com envelope consistente {"error": {status, message}}, sem vazar internals.
+@app.errorhandler(HTTPException)
+def _handle_http_exception(exc):
+    return jsonify(error_body(exc.code, exc.name)), exc.code
+
+@app.errorhandler(Exception)
+def _handle_unexpected(exc):
+    return jsonify(error_body(500, "Erro interno")), 500
+
+@api.errorhandler(Exception)
+def _handle_api_error(exc):
+    code = getattr(exc, "code", 500) or 500
+    return error_body(code, getattr(exc, "description", None) or "Erro interno"), code
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():

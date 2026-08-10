@@ -14,3 +14,11 @@ def json_response(status_code, data=None, message=None):
     if (not message):
         message = StatusCode.find_msg_by_code(status_code)
     return {"data": data, "message": message, "status_code": status_code}
+
+
+def error_body(status, message):
+    """
+    Envelope de erro consistente para toda a API: {"error": {status, message}}.
+    Não inclui detalhes internos/segredos.
+    """
+    return {"error": {"status": status, "message": message}}
