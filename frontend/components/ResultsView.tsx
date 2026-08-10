@@ -15,8 +15,11 @@ import Facets from "./Facets";
 import ResultCard from "./ResultCard";
 import Drawer from "./Drawer";
 
+const PER_PAGE = 10;
+
 function ResultsInner({ q }: { q: string }) {
   const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Article | null>(null);
   const [result, setResult] = useState<SearchResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,7 +62,26 @@ function ResultsInner({ q }: { q: string }) {
     filters.sources.length > 0 ||
     filters.entities.length > 0 ||
     filters.period !== "all";
-  const setSort = (sort: Sort) => setFilters((f) => ({ ...f, sort }));
+
+  // Paginação no cliente sobre a janela filtrada (10 por página).
+  const pageCount = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  const current = Math.min(page, pageCount);
+  const pageRows = rows.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const goToPage = (n: number) => {
+    setPage(n);
+    if (typeof window !== "undefined")
+      window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Qualquer mudança de filtro/ordem volta para a primeira página.
+  const changeFilters = (f: Filters) => {
+    setFilters(f);
+    setPage(1);
+  };
+  const setSort = (sort: Sort) => {
+    setFilters((f) => ({ ...f, sort }));
+    setPage(1);
+  };
 
   return (
     <main className="shell">
@@ -91,24 +113,61 @@ function ResultsInner({ q }: { q: string }) {
 
         <div className="result-grid">
           {result && (
-            <Facets facets={result.facets} filters={filters} onChange={setFilters} />
+            <Facets
+              facets={result.facets}
+              filters={filters}
+              onChange={changeFilters}
+            />
           )}
-          <div className="list">
-            {loading ? (
-              <div className="empty">Buscando…</div>
-            ) : error ? (
-              <div className="empty">Não foi possível buscar agora ({error}).</div>
-            ) : rows.length === 0 ? (
-              <div className="empty">Nada por aqui. Remova um filtro.</div>
-            ) : (
-              rows.map((a) => (
-                <ResultCard
-                  key={a.hashedUrl}
-                  article={a}
-                  term={q}
-                  onOpen={() => setSelected(a)}
-                />
-              ))
+          <div className="results-col">
+            <div className="list">
+              {loading ? (
+                <div className="empty">Buscando…</div>
+              ) : error ? (
+                <div className="empty">Não foi possível buscar agora ({error}).</div>
+              ) : rows.length === 0 ? (
+                <div className="empty">Nada por aqui. Remova um filtro.</div>
+              ) : (
+                pageRows.map((a) => (
+                  <ResultCard
+                    key={a.hashedUrl}
+                    article={a}
+                    term={q}
+                    onOpen={() => setSelected(a)}
+                  />
+                ))
+              )}
+            </div>
+
+            {pageCount > 1 && (
+              <nav className="pager" aria-label="Paginação">
+                <button
+                  className="pg pg-arrow"
+                  onClick={() => goToPage(current - 1)}
+                  disabled={current === 1}
+                  aria-label="Página anterior"
+                >
+                  ←
+                </button>
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                  <button
+                    key={n}
+                    className={"pg" + (n === current ? " on" : "")}
+                    onClick={() => goToPage(n)}
+                    aria-current={n === current ? "page" : undefined}
+                  >
+                    {n}
+                  </button>
+                ))}
+                <button
+                  className="pg pg-arrow"
+                  onClick={() => goToPage(current + 1)}
+                  disabled={current === pageCount}
+                  aria-label="Próxima página"
+                >
+                  →
+                </button>
+              </nav>
             )}
           </div>
         </div>

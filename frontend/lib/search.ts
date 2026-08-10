@@ -63,11 +63,14 @@ export function computeFacets(rows: Article[]): Facets {
     .length;
   const none = rows.filter((a) => year(a) === null).length;
 
+  const byName = (a: FacetValue, b: FacetValue) =>
+    a.value.localeCompare(b.value, "pt", { sensitivity: "base" });
+
   const srcMap = new Map<string, number>();
   rows.forEach((a) => srcMap.set(a.siteName, (srcMap.get(a.siteName) ?? 0) + 1));
   const sources = [...srcMap.entries()]
     .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count);
+    .sort(byName);
 
   const categories = CATEGORIES.map((c) => {
     const m = new Map<string, number>();
@@ -78,7 +81,7 @@ export function computeFacets(rows: Article[]): Facets {
     );
     const values = [...m.entries()]
       .map(([value, count]) => ({ value, count }))
-      .sort((a, b) => b.count - a.count);
+      .sort(byName);
     return { key: c.key, label: c.label, values };
   }).filter((c) => c.values.length > 0);
 

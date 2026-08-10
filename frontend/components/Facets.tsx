@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { categoryColor } from "@/lib/categories";
 import {
   entityKey,
@@ -14,6 +15,30 @@ const PERIOD_LABELS: [Period, string][] = [
   ["old", "2011—19"],
   ["none", "Sem data"],
 ];
+
+const GROUP_LIMIT = 8;
+
+// Lista de opções com corte: mostra até GROUP_LIMIT e um "mostrar mais (+N)".
+function CappedList({ children }: { children: React.ReactNode[] }) {
+  const [open, setOpen] = useState(false);
+  const extra = children.length - GROUP_LIMIT;
+  const shown = open ? children : children.slice(0, GROUP_LIMIT);
+  return (
+    <>
+      {shown}
+      {extra > 0 && (
+        <button
+          type="button"
+          className="fmore"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+        >
+          {open ? "mostrar menos" : `mostrar mais (+${extra})`}
+        </button>
+      )}
+    </>
+  );
+}
 
 export default function Facets({
   facets,
@@ -72,20 +97,22 @@ export default function Facets({
 
       <div className="fgroup">
         <h3>Fonte</h3>
-        {facets.sources.map((s) => (
-          <label
-            key={s.value}
-            className={"fopt" + (filters.sources.includes(s.value) ? " on" : "")}
-          >
-            <input
-              type="checkbox"
-              checked={filters.sources.includes(s.value)}
-              onChange={() => toggleSource(s.value)}
-            />
-            <span className="fname">{s.value}</span>
-            <span className="fcount">{s.count}</span>
-          </label>
-        ))}
+        <CappedList>
+          {facets.sources.map((s) => (
+            <label
+              key={s.value}
+              className={"fopt" + (filters.sources.includes(s.value) ? " on" : "")}
+            >
+              <input
+                type="checkbox"
+                checked={filters.sources.includes(s.value)}
+                onChange={() => toggleSource(s.value)}
+              />
+              <span className="fname">{s.value}</span>
+              <span className="fcount">{s.count}</span>
+            </label>
+          ))}
+        </CappedList>
       </div>
 
       {facets.categories.map((cat) => (
@@ -94,21 +121,23 @@ export default function Facets({
             <span className="cdot" />
             {cat.label}
           </h3>
-          {cat.values.map((v) => {
-            const key = entityKey(cat.key, v.value);
-            const checked = filters.entities.includes(key);
-            return (
-              <label key={key} className={"fopt" + (checked ? " on" : "")}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleEntity(key)}
-                />
-                <span className="fname">{v.value}</span>
-                <span className="fcount">{v.count}</span>
-              </label>
-            );
-          })}
+          <CappedList>
+            {cat.values.map((v) => {
+              const key = entityKey(cat.key, v.value);
+              const checked = filters.entities.includes(key);
+              return (
+                <label key={key} className={"fopt" + (checked ? " on" : "")}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleEntity(key)}
+                  />
+                  <span className="fname">{v.value}</span>
+                  <span className="fcount">{v.count}</span>
+                </label>
+              );
+            })}
+          </CappedList>
         </div>
       ))}
     </aside>
