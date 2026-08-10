@@ -1,6 +1,5 @@
-from db.tables.tb_definitions import *
+from db.tables.tb_definitions import TableArticles
 from sqlalchemy import or_
-from sqlalchemy.exc import IntegrityError
 from zmb_labels import ZmbLabels
 from sqlalchemy.sql import func
 from sqlalchemy.sql import desc
@@ -30,15 +29,11 @@ class BaseSearcher(object):
             class_: The table class that can handle the request such as
                     TablePeople or TableMovements
         """
-        # _search_by and criteria are defined in ArticleService
         if (self._search_by == SearchType.NAME):
-            # E.g.: if "people" is not in the _criteria
-            # _criteria: {"public": ["STF"]}
+            # E.g.: se "people" não está no _criteria -> retorna None
             if (not api_label in self._criteria.keys()):
                 return None
 
-            # _criteria takes the form of a JSON in this mode
-            # {"public": ["STF","IBGE"]}
             params = self._criteria[api_label]
             if (not params):
                 return None
@@ -47,8 +42,6 @@ class BaseSearcher(object):
             results = self._session.query(class_).filter(or_(*filter_group))
 
         elif (self._search_by == SearchType.HASH):
-            # _criteria takes the form of a string, a hash:
-            # _criteria: ''3ac881ce9b0b838dadceeb5fb95bfffc''
             params = self._criteria
             results = self._session.query(class_).filter(class_.hashed_url == params)
 
@@ -87,26 +80,17 @@ class BaseSearcher(object):
 
     def _build_return_map(self, results, entity_name):
         """
-        Transform results into a map
+        Transform results into a map:
+        {<hash>: {<entity_name>: ["val1", "val2"]}}
         """
         result_map = {}
         for row in results:
-            # if a hash ('3ac881ce9b0b838dadceeb5fb95bfffc') is not in result_map
             if (not row.hashed_url in result_map.keys()):
-                # entity_name: e.g.: "people"
                 result_map[row.hashed_url] = {entity_name: []}
-                # row.name: e.g., "Martin Luther King"
-                # result_map[<a hash>]["people"].append("Martin Luther King")
             result_map[row.hashed_url][entity_name].append(row.name)
-        # Every entity returns a dictionary with the following format
-        # {<hash>: {<entity_name>: ["entity val 1", "entity val 2"]}
-        # {'001': {"people": ["Martin Luther King", "Marielle Franco"]}
         return result_map
 
     def __enter__(self):
-        """
-        On enter
-        """
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -126,7 +110,27 @@ class BaseSearcher(object):
                 self._session.close()
 
 
-# Articles searcher
+# Searcher genérico, parametrizado por um EntityDef (label + tabela).
+# Substitui as ~14 subclasses idênticas que existiam aqui.
+# ==============================================================================
+
+class EntitySearcher(BaseSearcher):
+
+    def __init__(self, session, entity):
+        super().__init__(session)
+        self._entity = entity
+
+    def query(self):
+        return super().query(self._entity.label, self._entity.table)
+
+    def count_by_name(self, name):
+        return super().count_by_name(self._entity.table, name)
+
+    def count_by_freq(self, topk=10):
+        return super().count_by_freq(self._entity.table, topk)
+
+
+# Articles searcher — metadados do artigo por hash (não é entidade).
 # ==============================================================================
 
 class ArticlesSearcher(BaseSearcher):
@@ -147,213 +151,3 @@ class ArticlesSearcher(BaseSearcher):
             meta[ZmbLabels.Article.PublishedTime.api()] = published_time
             meta[ZmbLabels.Article.URL.api()] = article.url
         return meta
-
-# Sources searcher
-# ==============================================================================
-
-class SourcesSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Source.api()
-        return super().query(api_label, TableSources)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableSources)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableSources, topk)
-
-# Media searcher
-# ==============================================================================
-
-class MediaSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Media.api()
-        return super().query(api_label, TableMedia)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableMedia, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableMedia, topk)
-
-# Movement searcher
-# ==============================================================================
-
-class MovementsSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Movement.api()
-        return super().query(api_label, TableMovements)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableMovements, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableMovements, topk)
-
-# People searcher
-# ==============================================================================
-
-class PeopleSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.People.api()
-        return super().query(api_label, TablePeople)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TablePeople, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TablePeople, topk)
-
-# Educational searcher
-# ==============================================================================
-
-class EducationalSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Educational.api()
-        return super().query(api_label, TableEducationals)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableEducationals, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableEducationals, topk)
-
-# Private searcher
-# ==============================================================================
-
-class PrivateSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Private.api()
-        return super().query(api_label, TablePrivates)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TablePrivates, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TablePrivates, topk)
-
-# Public searcher
-# ==============================================================================
-
-class PublicSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Public.api()
-        return super().query(api_label, TablePublics)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TablePublics, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TablePublics, topk)
-
-# Works searcher
-# ==============================================================================
-
-class WorksSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Work.api()
-        return super().query(api_label, TableWorks)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableWorks, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableWorks, topk)
-
-# Cities searcher
-# ==============================================================================
-
-class CitiesSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.City.api()
-        return super().query(api_label, TableCities)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableCities, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableCities, topk)
-
-# State searcher
-# ==============================================================================
-
-class StatesSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.State.api()
-        return super().query(api_label, TableStates)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableStates, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableStates, topk)
-
-# Country searcher
-# ==============================================================================
-
-class CountriesSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Country.api()
-        return super().query(api_label, TableCountries)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableCountries, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableCountries, topk)
-
-# Laws searcher
-# ==============================================================================
-
-class LawsSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Law.api()
-        return super().query(api_label, TableLaws)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TableLaws, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TableLaws, topk)
-
-# Polices searcher
-# ==============================================================================
-
-class PolicesSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Police.api()
-        return super().query(api_label, TablePolices)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TablePolices, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TablePolices, topk)
-
-# Political searcher
-# ==============================================================================
-
-class PoliticalSearcher(BaseSearcher):
-
-    def query(self):
-        api_label = ZmbLabels.Article.Entity.Political.api()
-        return super().query(api_label, TablePoliticals)
-
-    def count_by_name(self, name):
-        return super().count_by_name(TablePoliticals, name)
-
-    def count_by_freq(self, topk=10):
-        return super().count_by_freq(TablePoliticals, topk)

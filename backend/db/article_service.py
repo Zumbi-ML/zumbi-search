@@ -1,7 +1,7 @@
 from db.base_service import BaseService
-from db.tables.tb_definitions import *
-from db.tb_searchers.searchers import *
-from db.entities import BY_LABEL
+from db.tables.tb_definitions import TableArticles
+from db.tb_searchers.searchers import EntitySearcher, ArticlesSearcher, SearchType
+from db.entities import BY_LABEL, ENTITIES
 from datetime import date
 from zmb_labels import ZmbLabels
 
@@ -33,22 +33,7 @@ class ArticleService(BaseService):
         Returns the searchers for entities and relevant meta information
         about the article such as Sources
         """
-        return [SourcesSearcher(self._session),
-                MediaSearcher(self._session),
-                MovementsSearcher(self._session),
-                PeopleSearcher(self._session),
-                EducationalSearcher(self._session),
-                PrivateSearcher(self._session),
-                PublicSearcher(self._session),
-                WorksSearcher(self._session),
-                CitiesSearcher(self._session),
-                StatesSearcher(self._session),
-                CountriesSearcher(self._session),
-                LawsSearcher(self._session),
-                PolicesSearcher(self._session),
-                PoliticalSearcher(self._session),
-                #ActionsSearcher(self._session),
-                ]
+        return [EntitySearcher(self._session, e) for e in ENTITIES]
 
     def _search(self, by, params):
         """
