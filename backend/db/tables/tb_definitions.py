@@ -4,7 +4,7 @@ from sqlalchemy import (
 from sqlalchemy import UniqueConstraint, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
-from constants import API_KEY_SIZE
+from constants import API_KEY_HASH_SIZE
 from .max_columns_sizes import *
 
 Base = declarative_base()
@@ -18,7 +18,7 @@ class TableUsers(Base):
     id = Column('id', Integer, primary_key=True)
     code = Column('code', String(12))
     name = Column('name', String(50), nullable=False)
-    api_key = Column('api_key', String(API_KEY_SIZE), nullable=False)
+    api_key = Column('api_key', String(API_KEY_HASH_SIZE), nullable=False)
     perm_level = Column('perm_level', Integer, nullable=False)
 
 class TableArticles(Base):

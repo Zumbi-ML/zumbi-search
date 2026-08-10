@@ -2,6 +2,7 @@ from constants import API_KEY_SIZE
 from db.base_service import BaseService
 from db.credentials import get_session
 from db.tables.tb_definitions import TableUsers
+from hasher import hash_api_key
 from random import randint
 
 class Authorizer(BaseService):
@@ -31,13 +32,15 @@ class Authorizer(BaseService):
 
     def is_api_key_valid(self, api_key):
         """
-        Checks whether an API key is valid
+        Checks whether an API key is valid (compara o hash da chave recebida
+        com o hash armazenado em tb_users).
         Args:
             api_key: the API key to be validated
         """
-        is_valid = False
-        result = self._session.query(TableUsers)                            \
-                                    .filter(TableUsers.api_key == api_key)  \
+        if not api_key:
+            return False
+        hashed = hash_api_key(api_key)
+        result = self._session.query(TableUsers)                             \
+                                    .filter(TableUsers.api_key == hashed)    \
                                         .scalar()
-        is_valid = not result == None and result.api_key == api_key
-        return is_valid
+        return result is not None
