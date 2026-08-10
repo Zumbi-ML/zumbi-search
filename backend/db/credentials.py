@@ -1,42 +1,38 @@
 import ssl as _ssl
-from utils import get_property
 from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
-
-DB_USER = get_property("db_user")
-DB_PWD = get_property("db_pwd")
-DB_HOST = get_property("db_host")
-DB_NAME = get_property("db_name")
-DB_DEBUG_MODE = get_property("db_debug_mode") == "True"
-DB_SSL = get_property("db_ssl") == "True"
-DB_CA = get_property("db_ca")  # caminho do CA (opcional)
+from config import get_config
 
 
-def _connect_args():
+def _connect_args(config=None):
     """
-    Argumentos de conexão do PyMySQL. Com db_ssl=True a conexão é cifrada (TLS):
-    - se db_ca estiver definido, o certificado do servidor é verificado;
-    - senão, exige TLS sem verificar o certificado (dev local / autoassinado).
+    Argumentos de conexão do PyMySQL. Com db_ssl a conexão é cifrada (TLS):
+    - com db_ca, o certificado do servidor é verificado;
+    - senão, exige TLS sem verificar (dev local / autoassinado).
     """
-    if not DB_SSL:
+    cfg = config or get_config()
+    if not cfg.db_ssl:
         return {}
-    if DB_CA:
-        return {"ssl": {"ca": DB_CA}}
+    if cfg.db_ca:
+        return {"ssl": {"ca": cfg.db_ca}}
     ctx = _ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = _ssl.CERT_NONE
     return {"ssl": ctx}
 
 
-def get_engine(db_user=DB_USER, db_pwd=DB_PWD, db_host=DB_HOST, db_name=DB_NAME, db_debug_mode=DB_DEBUG_MODE):
-    return create_engine(
-        f"mysql+pymysql://{db_user}:{db_pwd}@{db_host}/{db_name}",
-        echo=db_debug_mode,
-        connect_args=_connect_args(),
+def get_engine(config=None):
+    cfg = config or get_config()
+    url = URL.create(
+        "mysql+pymysql",
+        username=cfg.db_user,
+        password=cfg.db_pwd,  # URL.create faz o encode de caracteres especiais
+        host=cfg.db_host,
+        database=cfg.db_name,
     )
+    return create_engine(url, echo=cfg.db_debug_mode, connect_args=_connect_args(cfg))
 
 
-def get_session():
-    engine = get_engine()
-    Session = sessionmaker(bind=engine)
-    return Session()
+def get_session(config=None):
+    return sessionmaker(bind=get_engine(config))()

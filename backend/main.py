@@ -1,7 +1,7 @@
 # encoding: utf-8
 import json
 from flask import request
-from utils import get_property
+from config import get_config
 from api import app
 import constants
 from dotenv import load_dotenv
@@ -92,8 +92,6 @@ def is_api_key_valid(api_key):
 # Run the RESTful API server
 # ===========================================================
 if __name__ == '__main__':
-    debug_mode = get_property("flask_debug_mode") == "True"
-    app.config["DEBUG"] = debug_mode
-    api_host = get_property("api_host")
-    api_port = int(get_property("api_port"))
-    app.run(host=api_host, port=api_port, debug=debug_mode)
+    cfg = get_config()
+    app.config["DEBUG"] = cfg.flask_debug_mode
+    app.run(host=cfg.api_host, port=cfg.api_port, debug=cfg.flask_debug_mode)

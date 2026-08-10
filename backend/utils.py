@@ -1,21 +1,17 @@
 # -*- coding: UTF-8 -*-
 
 from datetime import date
+from config import get_properties
+
 
 def get_property(property):
     """
-    Return a property in the properties file
-    Args:
-        property: name of the property. E.g. db_user
+    Compat: valor bruto de uma chave do `.properties`. Agora resolve o caminho
+    de forma independente do cwd e casa a chave de forma exata (via config).
+    Prefira `config.get_config()` no código novo.
     """
-    with open(".properties") as f:
-        line = f.readline()
-        while (line):
-            if (property in line):
-                p = line.split(":")[1]
-                return p.strip()
-            line = f.readline()
-    return None
+    return get_properties().get(property)
+
 
 def str2date(str_date, sep="-"):
     year, month, day = str_date.split(sep)

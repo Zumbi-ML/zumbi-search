@@ -7,6 +7,7 @@ from datetime import date
 
 import pytest
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 
 from utils import get_property
@@ -18,8 +19,8 @@ _USER = get_property("db_user")
 _PWD = get_property("db_pwd")
 _HOST = get_property("db_host")
 _TEST_DB = get_property("db_name") + "_test"
-_TEST_URL = f"mysql+pymysql://{_USER}:{_PWD}@{_HOST}/{_TEST_DB}"
-_SERVER_URL = f"mysql+pymysql://{_USER}:{_PWD}@{_HOST}/"
+_TEST_URL = URL.create("mysql+pymysql", username=_USER, password=_PWD, host=_HOST, database=_TEST_DB)
+_SERVER_URL = URL.create("mysql+pymysql", username=_USER, password=_PWD, host=_HOST)
 
 @pytest.fixture(scope="session")
 def engine():
