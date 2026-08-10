@@ -20,16 +20,17 @@ class BaseService(object):
         """
         return self
 
-    def __exit__(self, *exc_info):
+    def __exit__(self, exc_type, exc_val, exc_tb):
         """
-        On exit
+        On exit: rollback em erro, commit só no caminho feliz, fecha sempre.
         """
-        if (self._session and self._commit_on_exit):
-            try:
-                # Connection must be closed when an exception happens here
+        try:
+            if self._session is None:
+                return
+            if exc_type is not None:
+                self._session.rollback()
+            elif self._commit_on_exit:
                 self._session.commit()
-            except IntegrityError as e:
+        finally:
+            if self._session is not None and self._close_on_exit:
                 self._session.close()
-                raise e
-        if (self._session and self._close_on_exit):
-            self._session.close()

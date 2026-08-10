@@ -109,19 +109,21 @@ class BaseSearcher(object):
         """
         return self
 
-    def __exit__(self, *exc_info):
+    def __exit__(self, exc_type, exc_val, exc_tb):
         """
-        On exit.
-        By default _commit_on_exit and _close_on_exit are initialized with False
+        On exit: rollback em erro, commit só no caminho feliz, fecha sempre.
+        By default _commit_on_exit and _close_on_exit are initialized with False.
         """
-        if (self._session and self._commit_on_exit):
-            try:
+        try:
+            if self._session is None:
+                return
+            if exc_type is not None:
+                self._session.rollback()
+            elif self._commit_on_exit:
                 self._session.commit()
-            except IntegrityError as e:
+        finally:
+            if self._session is not None and self._close_on_exit:
                 self._session.close()
-                raise e
-        if (self._session and self._close_on_exit):
-            self._session.close()
 
 
 # Articles searcher
@@ -130,20 +132,20 @@ class BaseSearcher(object):
 class ArticlesSearcher(BaseSearcher):
 
     def query(self, hashed_url):
-        results = self._session.query(TableArticles) \
-                        .filter(TableArticles.hashed_url == hashed_url)
+        article = self._session.query(TableArticles) \
+                        .filter(TableArticles.hashed_url == hashed_url).first()
         meta = {}
-        if (results):
-            meta[ZmbLabels.Article.Title.api()] = results[0].title
-            meta[ZmbLabels.Article.Keyword.api()] = results[0].keywords
-            meta[ZmbLabels.Article.Section.api()] = results[0].section
-            meta[ZmbLabels.Article.Site.api()] = results[0].site_name
-            meta[ZmbLabels.Article.Author.api()] = results[0].authors
+        if article is not None:
+            meta[ZmbLabels.Article.Title.api()] = article.title
+            meta[ZmbLabels.Article.Keyword.api()] = article.keywords
+            meta[ZmbLabels.Article.Section.api()] = article.section
+            meta[ZmbLabels.Article.Site.api()] = article.site_name
+            meta[ZmbLabels.Article.Author.api()] = article.authors
             published_time = ""
-            if (results[0].published_time):
-                published_time = results[0].published_time.strftime("%Y-%m-%d")
+            if article.published_time:
+                published_time = article.published_time.strftime("%Y-%m-%d")
             meta[ZmbLabels.Article.PublishedTime.api()] = published_time
-            meta[ZmbLabels.Article.URL.api()] = results[0].url
+            meta[ZmbLabels.Article.URL.api()] = article.url
         return meta
 
 # Sources searcher
