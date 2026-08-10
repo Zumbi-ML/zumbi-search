@@ -50,14 +50,17 @@ def engine():
     server.dispose()
 
 
-@pytest.fixture
-def session(engine):
-    # limpa todas as tabelas para isolar cada teste
+def _truncate_all(engine):
     with engine.begin() as conn:
         conn.execute(text("SET FOREIGN_KEY_CHECKS=0"))
         for table in reversed(Base.metadata.sorted_tables):
             conn.execute(text(f"DELETE FROM {table.name}"))
         conn.execute(text("SET FOREIGN_KEY_CHECKS=1"))
+
+
+@pytest.fixture
+def session(engine):
+    _truncate_all(engine)  # isola cada teste
     s = sessionmaker(bind=engine)()
     yield s
     s.rollback()
@@ -85,3 +88,29 @@ def add_article(session):
         session.commit()
         return hashed_url
     return _add
+
+
+@pytest.fixture
+def http_client(engine, monkeypatch):
+    """
+    Client Flask apontando ao banco de teste (monkeypatch de get_session) com uma
+    X-Api-Key válida semeada. Devolve (client, api_key).
+    """
+    import db.base_service as base_service
+    from db.tables.tb_definitions import TableUsers
+    from hasher import hash_api_key
+
+    _truncate_all(engine)
+    Session = sessionmaker(bind=engine)
+    monkeypatch.setattr(base_service, "get_session", lambda: Session())
+
+    key = "test-http-key"
+    s = Session()
+    s.add(TableUsers(code="http", name="http", api_key=hash_api_key(key), perm_level=0))
+    s.commit()
+    s.close()
+
+    from api import app as flask_app
+    flask_app.config["TESTING"] = True
+    with flask_app.test_client() as client:
+        yield client, key
