@@ -1,6 +1,7 @@
 from db.base_service import BaseService
 from db.tables.tb_definitions import *
 from db.tb_searchers.searchers import *
+from db.entities import BY_LABEL
 from datetime import date
 from zmb_labels import ZmbLabels
 
@@ -113,43 +114,17 @@ class ArticleService(BaseService):
 
     def add_entities(self, entities_map):
         """
-        Add the article entities to the session
+        Adiciona as entidades do artigo à sessão (uma linha por nome), derivando
+        a tabela do registry único (db.entities).
         """
-        # E.g., label = "people"
-        for label in ZmbLabels.Article.Entity.all_labels_n_metainfo():
-            # If "people" is present in the map and entities["people"] is valid
-            if (label in entities_map.keys() and entities_map[label]):
-                # E.g., entity_name = "Martin Luther King Jr."
-                for entity_name in entities_map[label]:
-                    # Loads a mapping (each time it creates a different obj)
-                    table_mapping = self._table_mapping()
-                    # db_table = TablePeople()
-                    db_table = table_mapping[label]
-                    db_table.hashed_url = self._hashed_url
-                    db_table.name = entity_name
-                    self._session.add(db_table)
-
-    def _table_mapping(self):
-        """
-        Returns a map with the api's label as a key and the class that can
-        handle a request as a value
-        """
-        return { \
-            ZmbLabels.Article.Entity.Movement.api(): TableMovements(),
-            ZmbLabels.Article.Entity.People.api(): TablePeople(),
-            ZmbLabels.Article.Entity.Educational.api(): TableEducationals(),
-            ZmbLabels.Article.Entity.Private.api(): TablePrivates(),
-            ZmbLabels.Article.Entity.Public.api(): TablePublics(),
-            ZmbLabels.Article.Entity.Work.api(): TableWorks(),
-            ZmbLabels.Article.Entity.City.api(): TableCities(),
-            ZmbLabels.Article.Entity.State.api(): TableStates(),
-            ZmbLabels.Article.Entity.Country.api(): TableCountries(),
-            ZmbLabels.Article.Entity.Law.api(): TableLaws(),
-            ZmbLabels.Article.Entity.Police.api(): TablePolices(),
-            ZmbLabels.Article.Entity.Political.api(): TablePoliticals(),
-            ZmbLabels.Article.Entity.Media.api(): TableMedia(),
-            #ZmbLabels.Article.Entity.Action.api(): TableActions(),
-        }
+        for label, names in entities_map.items():
+            entity = BY_LABEL.get(label)
+            if entity is None or not names:
+                continue
+            for entity_name in names:
+                self._session.add(
+                    entity.table(hashed_url=self._hashed_url, name=entity_name)
+                )
 
     def _build_return_map(self, input_maps):
         """

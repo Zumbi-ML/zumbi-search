@@ -11,11 +11,8 @@ from sqlalchemy.orm import sessionmaker
 
 from utils import get_property
 from db.credentials import _connect_args
-from db.tables.tb_definitions import (
-    Base, TableArticles, TableSources, TableMedia, TableMovements, TablePeople,
-    TableEducationals, TablePrivates, TablePublics, TableWorks, TableCities,
-    TableStates, TableCountries, TableLaws, TablePolices, TablePoliticals,
-)
+from db.tables.tb_definitions import Base, TableArticles
+from db.entities import TABLE_BY_LABEL as _ENTITY_TABLES
 
 _USER = get_property("db_user")
 _PWD = get_property("db_pwd")
@@ -23,15 +20,6 @@ _HOST = get_property("db_host")
 _TEST_DB = get_property("db_name") + "_test"
 _TEST_URL = f"mysql+pymysql://{_USER}:{_PWD}@{_HOST}/{_TEST_DB}"
 _SERVER_URL = f"mysql+pymysql://{_USER}:{_PWD}@{_HOST}/"
-
-_ENTITY_TABLES = {
-    "sources": TableSources, "media": TableMedia, "movements": TableMovements,
-    "people": TablePeople, "educational": TableEducationals, "private": TablePrivates,
-    "public": TablePublics, "works": TableWorks, "cities": TableCities,
-    "states": TableStates, "countries": TableCountries, "laws": TableLaws,
-    "polices": TablePolices, "political": TablePoliticals,
-}
-
 
 @pytest.fixture(scope="session")
 def engine():

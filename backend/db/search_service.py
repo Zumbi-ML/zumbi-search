@@ -1,20 +1,7 @@
 # encoding: utf-8
 from sqlalchemy import text
 from db.base_service import BaseService
-from db.tables.tb_definitions import (
-    TableSources, TableMedia, TableMovements, TablePeople, TableEducationals,
-    TablePrivates, TablePublics, TableWorks, TableCities, TableStates,
-    TableCountries, TableLaws, TablePolices, TablePoliticals,
-)
-
-# rótulo de API -> classe da tabela de entidade (mesmo conjunto de article_service)
-ENTITY_TABLES = {
-    "sources": TableSources, "media": TableMedia, "movements": TableMovements,
-    "people": TablePeople, "educational": TableEducationals, "private": TablePrivates,
-    "public": TablePublics, "works": TableWorks, "cities": TableCities,
-    "states": TableStates, "countries": TableCountries, "laws": TableLaws,
-    "polices": TablePolices, "political": TablePoliticals,
-}
+from db.entities import TABLE_BY_LABEL as ENTITY_TABLES  # fonte única (label -> tabela)
 
 _SEARCH_SQL = text(
     """
