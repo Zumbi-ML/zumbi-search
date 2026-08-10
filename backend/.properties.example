@@ -1,0 +1,18 @@
+# Copie para `.properties` e ajuste. O `.properties` real é gitignorado (segredos).
+# Formato: chave:valor (um por linha; o valor é tudo após o primeiro ":").
+
+db_user:seu_usuario
+db_pwd:sua_senha
+db_host:127.0.0.1
+db_name:zumbi_db
+db_debug_mode:False
+
+# TLS na conexão com o MySQL:
+#   db_ssl:True  -> conexão cifrada.
+#   db_ca:/caminho/ca.pem  -> (opcional) verifica o certificado do servidor.
+#   sem db_ca, exige TLS mas não verifica o cert (ok p/ dev local autoassinado).
+db_ssl:True
+
+api_host:0.0.0.0
+api_port:8090
+flask_debug_mode:False
