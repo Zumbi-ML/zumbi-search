@@ -182,8 +182,8 @@ class MediaSearcher(BaseSearcher):
 class MovementsSearcher(BaseSearcher):
 
     def query(self):
-        api_label = ZmbLabels.Article.Entity.Educational.api()
-        return super().query(api_label, TableEducationals)
+        api_label = ZmbLabels.Article.Entity.Movement.api()
+        return super().query(api_label, TableMovements)
 
     def count_by_name(self, name):
         return super().count_by_name(TableMovements, name)
