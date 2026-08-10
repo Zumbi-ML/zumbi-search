@@ -1,4 +1,5 @@
 import ssl as _ssl
+from functools import lru_cache
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
@@ -22,8 +23,7 @@ def _connect_args(config=None):
     return {"ssl": ctx}
 
 
-def get_engine(config=None):
-    cfg = config or get_config()
+def _build_engine(cfg):
     url = URL.create(
         "mysql+pymysql",
         username=cfg.db_user,
@@ -31,8 +31,31 @@ def get_engine(config=None):
         host=cfg.db_host,
         database=cfg.db_name,
     )
-    return create_engine(url, echo=cfg.db_debug_mode, connect_args=_connect_args(cfg))
+    return create_engine(
+        url,
+        echo=cfg.db_debug_mode,
+        pool_pre_ping=True,  # descarta conexões obsoletas do pool
+        connect_args=_connect_args(cfg),
+    )
+
+
+# Engine e sessionmaker únicos (reusados) para a config padrão -> o pool de
+# conexões passa a ser aproveitado, em vez de criar um engine por chamada.
+@lru_cache(maxsize=1)
+def _default_engine():
+    return _build_engine(get_config())
+
+
+@lru_cache(maxsize=1)
+def _default_sessionmaker():
+    return sessionmaker(bind=_default_engine())
+
+
+def get_engine(config=None):
+    return _default_engine() if config is None else _build_engine(config)
 
 
 def get_session(config=None):
-    return sessionmaker(bind=get_engine(config))()
+    if config is None:
+        return _default_sessionmaker()()
+    return sessionmaker(bind=_build_engine(config))()
