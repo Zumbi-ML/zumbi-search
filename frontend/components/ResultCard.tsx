@@ -43,7 +43,7 @@ export default function ResultCard({
       >
         {expanded ? "[–]" : "[+]"}
       </button>
-      <EntityTags entities={article.entities} />
+      <EntityTags entities={article.entities} limit={6} />
       <div className="item-foot">
         <a
           className="source-link"

@@ -14,7 +14,7 @@ export default function Header() {
       ) : (
         <Link href="/" className="brand" aria-label="Zumbi — início">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-punho.png" alt="" className="brand-mark" width={16} height={22} />
+          <img src="/logo-punho-escuro.png" alt="" className="brand-mark" width={16} height={22} />
           zumbi
         </Link>
       )}

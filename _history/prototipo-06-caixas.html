@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zumbi — laboratório de caixas de resultado</title>
+<style>
+  :root{
+    --bg:#f2e8d8;--text:#2a120d;--muted:#7c5b49;--quiet:#a68975;
+    --rule:rgba(42,18,13,.14);--ember:#d9531c;
+    --serif:Georgia,"Iowan Old Style",serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,monospace;
+    --person:#b06a3e;--country:#8a6a9e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{width:min(920px,calc(100% - 48px));margin:0 auto;padding:48px 0 100px}
+  h1{font:400 1.7rem/1.15 var(--serif);margin:0 0 6px}
+  .sub{color:var(--muted);font-size:.9rem;margin:0 0 40px;max-width:60ch}
+  .lab{margin:0 0 54px}
+  .lab > .tag{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
+  .lab .tag b{font:600 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
+  .lab .tag span{color:var(--muted);font-size:.82rem}
+
+  /* estrutura comum do card */
+  .card{border-radius:8px;padding:18px 22px 16px;position:relative}
+  .card h2{margin:0 0 6px;font:400 1.32rem/1.24 var(--serif);letter-spacing:-.01em;max-width:46ch}
+  .meta{font:500 .66rem/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;margin-bottom:9px}
+  .snippet{font-size:.92rem;line-height:1.55;margin:0;max-width:74ch}
+  .tags{display:flex;flex-direction:column;gap:6px;margin-top:13px}
+  .tagrow{display:flex;gap:10px;align-items:baseline;font-size:.82rem}
+  .catlabel{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--entity);border-radius:999px;padding:2px 9px;color:var(--entity);font:600 .58rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  .catlabel .cdot{width:6px;height:6px;border-radius:50%;background:var(--entity)}
+  .foot{margin-top:14px;display:flex;justify-content:flex-end}
+  .foot a{font-size:.78rem;text-decoration:none;white-space:nowrap}
+
+  /* ---- A: cartão claro, elevado (tom sobre tom real) ---- */
+  .A{background:#fbf6ee;border:1px solid rgba(42,18,13,.10);border-left:3px solid var(--ember);
+     box-shadow:0 10px 30px -20px rgba(74,42,26,.45),0 1px 0 rgba(255,255,255,.6) inset}
+  .A h2{color:#2a120d}
+  .A .meta{color:var(--quiet)}.A .meta .src{color:var(--muted)}
+  .A .snippet{color:#5c4636}
+  .A .snippet mark{background:linear-gradient(transparent 60%,rgba(217,83,28,.28) 60%);color:inherit}
+  .A .catvals{color:var(--muted)}
+  .A .foot a{color:var(--ember)}
+
+  /* ---- B: cartão argila (marrom médio, mesma família) ---- */
+  .B{background:#e7d5bd;border:1px solid rgba(42,18,13,.13);border-left:3px solid #7a3320;
+     box-shadow:0 12px 30px -22px rgba(74,42,26,.5)}
+  .B h2{color:#3a1a10}
+  .B .meta{color:#8a6a52}.B .meta .src{color:#6f4b34}
+  .B .snippet{color:#5a3f2c}
+  .B .snippet mark{background:linear-gradient(transparent 60%,rgba(122,51,32,.34) 60%);color:inherit}
+  .B .catvals{color:#6b4e38}
+  .B .foot a{color:#a5401f}
+
+  /* ---- C: espresso aquecido (escuro, porém macio) ---- */
+  .C{background:#37201a;border:1px solid rgba(244,231,221,.10);border-left:3px solid var(--ember);
+     box-shadow:0 16px 34px -24px rgba(20,8,4,.7)}
+  .C h2{color:#f4e7dd}
+  .C .meta{color:#b08d78}.C .meta .src{color:#c9a68f}
+  .C .snippet{color:#d8bda9}
+  .C .snippet mark{background:linear-gradient(transparent 62%,rgba(242,98,46,.5) 62%);color:#f4e7dd}
+  .C .catvals{color:#cdae9a}
+  .C .foot a{color:#f2622e}
+  .C .catlabel{--pp:1}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Caixa de resultado — três direções</h1>
+    <p class="sub">Mesmo fundo bege quente, mesmo conteúdo. Muda só o tratamento da caixa. Texto de exemplo (sintético) — não é matéria real.</p>
+
+    <!-- A -->
+    <section class="lab">
+      <div class="tag"><b>A</b><span>cartão claro, elevado · tom sobre tom real (marrom vira detalhe)</span></div>
+      <article class="card A">
+        <h2>Estética, cabelo e representação: o debate que atravessa gerações</h2>
+        <div class="meta"><span class="src">Estadão</span> · 2020</div>
+        <p class="snippet">…um sistema que reproduz padrões a partir da marca que carregamos; quanto maior a <mark>negritude</mark>, maior a expressão dessa herança na aparência e no modo como somos lidos socialmente…</p>
+        <div class="tags">
+          <div class="tagrow"><span class="catlabel" style="--entity:var(--person)"><span class="cdot"></span>Pessoas</span><span class="catvals">Simone de Beauvoir · João Luiz · Ana Bavon</span></div>
+          <div class="tagrow"><span class="catlabel" style="--entity:var(--country)"><span class="cdot"></span>Países</span><span class="catvals">Brasil</span></div>
+        </div>
+        <div class="foot"><a href="#">Abrir fonte ↗</a></div>
+      </article>
+    </section>
+
+    <!-- B -->
+    <section class="lab">
+      <div class="tag"><b>B</b><span>cartão argila · marrom médio da mesma família (mais cor, ainda claro)</span></div>
+      <article class="card B">
+        <h2>Estética, cabelo e representação: o debate que atravessa gerações</h2>
+        <div class="meta"><span class="src">Estadão</span> · 2020</div>
+        <p class="snippet">…um sistema que reproduz padrões a partir da marca que carregamos; quanto maior a <mark>negritude</mark>, maior a expressão dessa herança na aparência e no modo como somos lidos socialmente…</p>
+        <div class="tags">
+          <div class="tagrow"><span class="catlabel" style="--entity:#8a4a2f"><span class="cdot"></span>Pessoas</span><span class="catvals">Simone de Beauvoir · João Luiz · Ana Bavon</span></div>
+          <div class="tagrow"><span class="catlabel" style="--entity:#6f5a86"><span class="cdot"></span>Países</span><span class="catvals">Brasil</span></div>
+        </div>
+        <div class="foot"><a href="#">Abrir fonte ↗</a></div>
+      </article>
+    </section>
+
+    <!-- C -->
+    <section class="lab">
+      <div class="tag"><b>C</b><span>espresso aquecido · escuro, porém mais claro e macio que o atual</span></div>
+      <article class="card C">
+        <h2>Estética, cabelo e representação: o debate que atravessa gerações</h2>
+        <div class="meta"><span class="src">Estadão</span> · 2020</div>
+        <p class="snippet">…um sistema que reproduz padrões a partir da marca que carregamos; quanto maior a <mark>negritude</mark>, maior a expressão dessa herança na aparência e no modo como somos lidos socialmente…</p>
+        <div class="tags">
+          <div class="tagrow"><span class="catlabel" style="--entity:#e0955f"><span class="cdot"></span>Pessoas</span><span class="catvals">Simone de Beauvoir · João Luiz · Ana Bavon</span></div>
+          <div class="tagrow"><span class="catlabel" style="--entity:#b598b8"><span class="cdot"></span>Países</span><span class="catvals">Brasil</span></div>
+        </div>
+        <div class="foot"><a href="#">Abrir fonte ↗</a></div>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

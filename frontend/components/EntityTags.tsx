@@ -3,14 +3,26 @@ import type { Entity } from "@/lib/types";
 
 // Agrupa as entidades por categoria e mostra uma linha rotulada por categoria
 // (ex.: "Pessoas: George Floyd · Léo Paixão"), reaproveitando a taxonomia dos chips.
-export default function EntityTags({ entities }: { entities: Entity[] }) {
+// `limit` trunca os valores por linha na lista de resultados (mostra "+N"); sem limite
+// (gaveta) mostra a lista completa.
+export default function EntityTags({
+  entities,
+  limit,
+}: {
+  entities: Entity[];
+  limit?: number;
+}) {
   return (
     <div className="tags">
       {CATEGORIES.map((cat) => {
-        const values = entities
-          .filter((e) => e.category === cat.key)
-          .map((e) => e.name);
-        if (values.length === 0) return null;
+        const all = Array.from(
+          new Set(
+            entities.filter((e) => e.category === cat.key).map((e) => e.name),
+          ),
+        );
+        if (all.length === 0) return null;
+        const shown = limit ? all.slice(0, limit) : all;
+        const rest = all.length - shown.length;
         return (
           <div className="tagrow" key={cat.key}>
             <span
@@ -20,7 +32,10 @@ export default function EntityTags({ entities }: { entities: Entity[] }) {
               <span className="cdot" />
               {cat.label}
             </span>
-            <span className="catvals">{values.join(" · ")}</span>
+            <span className="catvals">
+              {shown.join(" · ")}
+              {rest > 0 && <span className="catmore"> · +{rest}</span>}
+            </span>
           </div>
         );
       })}
