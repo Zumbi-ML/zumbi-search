@@ -1,8 +1,13 @@
 # encoding: utf-8
+import json
+from flask import request
 from utils import get_property
 from api import app
 import constants
 from dotenv import load_dotenv
+from db.authorizer import Authorizer
+from db.user_service import UserService
+from db.article_service import ArticleService
 
 # Admin functions
 # =======================================================
@@ -21,7 +26,7 @@ def create_user():
     code = request.json.get('code')
 
     with UserService() as user_srv:
-        api_key = user_srv.add(name=name, code=code)
+        api_key = user_srv.add_user(name=name, code=code)
 
     content = {"data": [{"X-Api-Key": api_key}], 'message': f"Added user {name}:{code} successfully"}
     response = build_response(app, content)
@@ -79,9 +84,10 @@ def is_api_key_valid(api_key):
     """
     Checks whether the api key is valid in the DB
     """
-    #with Authorizer() as authorizer:
-    #    return authorizer.is_api_key_valid(api_key)
-    return True
+    if not api_key:
+        return False
+    with Authorizer() as authorizer:
+        return authorizer.is_api_key_valid(api_key)
 
 # Run the RESTful API server
 # ===========================================================
